@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CPNS Fighter - Platform Persiapan CPNS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#1e40af',
+                        secondary: '#3b82f6',
+                        accent: '#f59e0b',
+                        success: '#10b981',
+                        danger: '#ef4444',
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.5s ease-out',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hover-lift {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .hover-lift:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        .option-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .option-card:hover {
+            background-color: #eff6ff;
+            border-color: #3b82f6;
+        }
+        .option-card.selected {
+            background-color: #dbeafe;
+            border-color: #1e40af;
+            color: #1e40af;
+        }
+        .option-card.correct {
+            background-color: #d1fae5;
+            border-color: #10b981;
+            color: #065f46;
+        }
+        .option-card.wrong {
+            background-color: #fee2e2;
+            border-color: #ef4444;
+            color: #991b1b;
+        }
+        .timer-warning {
+            animation: pulse 1s infinite;
+            color: #ef4444;
+        }
+        .sidebar-item {
+            transition: all 0.3s ease;
+        }
+        .sidebar-item:hover {
+            background-color: rgba(59, 130, 246, 0.1);
+            padding-left: 1.5rem;
+        }
+        .sidebar-item.active {
+            background-color: #1e40af;
+            color: white;
+            border-right: 4px solid #f59e0b;
+        }
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.35s;
+            transform-origin: 50% 50%;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans text-gray-800">
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed w-full z-50 transition-all duration-300 bg-white/90 backdrop-blur-md border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center cursor-pointer" onclick="router.navigate('home')">
+                    <div class="w-10 h-10 bg-gradient-to-br from-primary to-secondary rounded-lg flex items-center justify-center text-white font-bold text-xl mr-3 shadow-lg">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <span class="font-bold text-2xl gradient-text">CPNS Fighter</span>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <button onclick="router.navigate('home')" class="nav-link text-gray-700 hover:text-primary font-medium transition">Beranda</button>
+                    <button onclick="router.navigate('materials')" class="nav-link text-gray-700 hover:text-primary font-medium transition">Materi</button>
+                    <button onclick="router.navigate('tryout')" class="nav-link text-gray-700 hover:text-primary font-medium transition">Tryout</button>
+                    <button onclick="router.navigate('ranking')" class="nav-link text-gray-700 hover:text-primary font-medium transition">Peringkat</button>
+                </div>
+
+                <div id="auth-buttons" class="flex items-center space-x-4">
+                    <!-- Dynamic content -->
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <div id="app" class="min-h-screen pt-16">
+        <!-- Content injected here -->
+    </div>
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" onclick="auth.closeModal()"></div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-md w-full animate-slide-up">
+                <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                    <div class="sm:flex sm:items-start">
+                        <div class="mt-3 text-center sm:mt-0 sm:text-left w-full">
+                            <h3 class="text-2xl leading-6 font-bold text-gray-900 mb-6 text-center" id="modal-title">
+                                <span class="gradient-text">Masuk ke Akun</span>
+                            </h3>
+                            
+                            <form id="login-form" onsubmit="auth.handleLogin(event)">
+                                <div class="mb-4">
+                                    <label class="block text-gray-700 text-sm font-bold mb-2" for="login-email">
+                                        Email
+                                    </label>
+                                    <input class="shadow appearance-none border rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition" id="login-email" type="email" placeholder="email@example.com" required>
+                                </div>
+                                <div class="mb-6">
+                                    <label class="block text-gray-700 text-sm font-bold mb-2" for="login-password">
+                                        Password
+                                    </label>
+                                    <input class="shadow appearance-none border rounded-lg w-full py-3 px-4 text-gray-700 mb-3 leading-tight focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition" id="login-password" type="password" placeholder="******************" required>
+                                </div>
+                                <div class="flex items-center justify-between mb-4">
+                                    <button class="bg-primary hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg focus:outline-none focus:shadow-outline w-full transition transform hover:scale-105" type="submit">
+                                        Masuk
+                                    </button>
+                                </div>
+                                <div class="text-center">
+                                    <p class="text-sm text-gray-600">Belum punya akun? <a href="#" onclick="auth.switchModal('register')" class="text-primary hover:text-blue-800 font-semibold">Daftar sekarang</a></p>
+                                    <p class="text-xs text-gray-500 mt-2">Demo: admin@cpns.com / admin123 (Super Admin)</p>
+                                </div>
+                            </form>
+
+                            <form id="register-form" class="hidden" onsubmit="auth.handleRegister(event)">
+                                <div class="mb-4">
+                                    <label class="block text-gray-700 text-sm font-bold mb-2">Nama Lengkap</label>
+                                    <input class="shadow border rounded-lg w-full py-3 px-4 text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary" id="reg-name" type="text" required>
+                                </div>
+                                <div class="mb-4">
+                                    <label class="block text-gray-700 text-sm font-bold mb-2">Email</label>
+                                    <input class="shadow border rounded-lg w-full py-3 px-4 text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary" id="reg-email" type="email" required>
+                                </div>
+                                <div class="mb-4">
+                                    <label class="block text-gray-700 text-sm font-bold mb-2">Password</label>
+                                    <input class="shadow border rounded-lg w-full py-3 px-4 text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary" id="reg-password" type="password" required>
+                                </div>
+                                <div class="mb-6">
+                                    <label class="block text-gray-700 text-sm font-bold mb-2">Konfirmasi Password</label>
+                                    <input class="shadow border rounded-lg w-full py-3 px-4 text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary" id="reg-confirm" type="password" required>
+                                </div>
+                                <button class="bg-primary hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg w-full transition transform hover:scale-105" type="submit">
+                                    Daftar
+                                </button>
+                                <div class="text-center mt-4">
+                                    <p class="text-sm text-gray-600">Sudah punya akun? <a href="#" onclick="auth.switchModal('login')" class="text-primary hover:text-blue-800 font-semibold">Masuk</a></p>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        <div class="bg-white border-l-4 border-primary rounded-lg shadow-2xl p-4 flex items-center">
+            <div id="toast-icon" class="mr-3 text-primary text-xl">
+                <i class="fas fa-info-circle"></i>
+            </div>
+            <div>
+                <h4 id="toast-title" class="font-bold text-gray-800">Notifikasi</h4>
+                <p id="toast-message" class="text-sm text-gray-600">Pesan notifikasi</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Store
+        const store = {
+            currentUser: JSON.parse(localStorage.getItem('cpns_user')) || null,
+            users: JSON.parse(localStorage.getItem('cpns_users')) || [
+                { id: 1, name: 'Super Admin', email: 'admin@cpns.com', password: 'admin123', role: 'superadmin', avatar: 'https://ui-avatars.com/api/?name=Super+Admin&background=1e40af&color=fff' },
+                { id: 2, name: 'Demo User', email: 'user@cpns.com', password: 'user123', role: 'user', avatar: 'https://ui-avatars.com/api/?name=Demo+User&background=3b82f6&color=fff' }
+            ],
+            materials: JSON.parse(localStorage.getItem('cpns_materials')) || [
+                {
+                    id: 1,
+                    category: 'TWK',
+                    title: 'Pancasila dan UUD 1945',
+                    content: 'Pancasila adalah dasar negara Indonesia...',
+                    questions: [
+                        { id: 1, question: 'Siapa yang merumuskan Pancasila?', options: ['Soekarno', 'Moh. Hatta', 'BPUPKI', 'PPKI'], correct: 0, explanation: 'Soekarno merumuskan Pancasila pada 1 Juni 1945.' },
+                        { id: 2, question: 'Berapa jumlah sila dalam Pancasila?', options: ['3', '4', '5', '6'], correct: 2, explanation: 'Pancasila terdiri dari 5 sila.' }
+                    ]
+                },
+                {
+                    id: 2,
+                    category: 'TIU',
+                    title: 'Logika Matematika',
+                    content: 'Logika matematika adalah...',
+                    questions: [
+                        { id: 3, question: 'Jika A = 5 dan B = 3, berapa A + B?', options: ['7', '8', '9', '10'], correct: 1, explanation: '5 + 3 = 8' }
+                    ]
+                },
+                {
+                    id: 3,
+                    category: 'TKP',
+                    title: 'Integritas Diri',
+                    content: 'Integritas adalah kesesuaian antara...',
+                    questions: [
+                        { id: 4, question: 'Apa yang dimaksud dengan integritas?', options: ['Kejujuran', 'Kedisiplinan', 'Kesesuaian kata dan tindakan', 'Semua benar'], correct: 3, explanation: 'Integritas mencakup semua aspek tersebut.' }
+                    ]
+                }
+            ],
+            tryouts: JSON.parse(localStorage.getItem('cpns_tryouts')) || [
+                {
+                    id: 1,
+                    title: 'Tryout CPNS Batch 1',
+                    description: 'Simulasi lengkap SKD CPNS',
+                    duration: 90,
+                    questions: [],
+                    createdAt: new Date().toISOString()
+                }
+            ],
+            results: JSON.parse(localStorage.getItem('cpns_results')) || []
+        };
+
+        // Initialize tryout questions from materials
+        if (store.tryouts[0].questions.length === 0) {
+            store.materials.forEach(mat => {
+                mat.questions.forEach(q => {
+                    store.tryouts[0].questions.push({...q, category: mat.category});
+                });
+            });
+        }
+
+        // Auth System
+        const auth = {
+            openModal: (type = 'login') => {
+                document.getElementById('login-modal').classList.remove('hidden');
+                auth.switchModal(type);
+            },
+            closeModal: () => {
+                document.getElementById('login-modal').classList.add('hidden');
+            },
+            switchModal: (type) => {
+                if (type === 'login') {
+                    document.getElementById('login-form').classList.remove('hidden');
+                    document.getElementById('register-form').classList.add('hidden');
+                } else {
+                    document.getElementById('login-form').classList.add('hidden');
+                    document.getElementById('register-form').classList.remove('hidden');
+                }
+            },
+            handleLogin: (e) => {
+                e.preventDefault();
+                const email = document.getElementById('login-email').value;
+                const password = document.getElementById('login-password').value;
+                
+                const user = store.users.find(u => u.email === email && u.password === password);
+                
+                if (user) {
+                    store.currentUser = user;
+                    localStorage.setItem('cpns_user', JSON.stringify(user));
+                    auth.closeModal();
+                    auth.updateUI();
+                    router.navigate('dashboard');
+                    ui.showToast('Selamat datang kembali, ' + user.name + '!', 'success');
+                } else {
+                    ui.showToast('Email atau password salah!', 'error');
+                }
+            },
+            handleRegister: (e) => {
+                e.preventDefault();
+                const name = document.getElementById('reg-name').value;
+                const email = document.getElementById('reg-email').value;
+                const password = document.getElementById('reg-password').value;
+                const confirm = document.getElementById('reg-confirm').value;
+
+                if (password !== confirm) {
+                    ui.showToast('Password tidak cocok!', 'error');
+                    return;
+                }
+
+                if (store.users.find(u => u.email === email)) {
+                    ui.showToast('Email sudah terdaftar!', 'error');
+                    return;
+                }
+
+                const newUser = {
+                    id: Date.now(),
+                    name,
+                    email,
+                    password,
+                    role: 'user',
+                    avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=3b82f6&color=fff`
+                };
+
+                store.users.push(newUser);
+                localStorage.setItem('cpns_users', JSON.stringify(store.users));
+                
+                store.currentUser = newUser;
+                localStorage.setItem('cpns_user', JSON.stringify(newUser));
+                
+                auth.closeModal();
+                auth.updateUI();
+                router.navigate('dashboard');
+                ui.showToast('Pendaftaran berhasil! Selamat datang, ' + name, 'success');
+            },
+            logout: () => {
+                store.currentUser = null;
+                localStorage.removeItem('cpns_user');
+                auth.updateUI();
+                router.navigate('home');
+                ui.showToast('Anda telah keluar dari sistem', 'info');
+            },
+            updateUI: () => {
+                const container = document.getElementById('auth-buttons');
+                if (store.currentUser) {
+                    container.innerHTML = `
+                        <div class="flex items-center space-x-4">
+                            <button onclick="router.navigate('dashboard')" class="hidden md:block text-gray-700 hover:text-primary font-medium">Dashboard</button>
+                            <div class="relative group">
+                                <button class="flex items-center space-x-2 focus:outline-none">
+                                    <img src="${store.currentUser.avatar}" alt="${store.currentUser.name}" class="w-10 h-10 rounded-full border-2 border-primary">
+                                    <span class="hidden md:block font-medium text-gray-700">${store.currentUser.name}</span>
+                                    <i class="fas fa-chevron-down text-gray-400"></i>
+                                </button>
+                                <div class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl py-2 hidden group-hover:block border border-gray-100">
+                                    <button onclick="router.navigate('profile')" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left">
+                                        <i class="fas fa-user mr-2"></i> Profil
+                                    </button>
+                                    ${store.currentUser.role === 'superadmin' ? `
+                                    <button onclick="router.navigate('admin')" class="block px-4 py-2 text-sm text-primary hover:bg-gray-100 w-full text-left">
+                                        <i class="fas fa-cog mr-2"></i> Admin Panel
+                                    </button>
+                                    ` : ''}
+                                    <hr class="my-2">
+                                    <button onclick="auth.logout()" class="block px-4 py-2 text-sm text-red-600 hover:bg-gray-100 w-full text-left">
+                                        <i class="fas fa-sign-out-alt mr-2"></i> Keluar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    container.innerHTML = `
+                        <button onclick="auth.openModal('login')" class="text-gray-700 hover:text-primary font-medium mr-4">Masuk</button>
+                        <button onclick="auth.openModal('register')" class="bg-primary hover:bg-blue-700 text-white px-6 py-2 rounded-full font-medium transition transform hover:scale-105 shadow-lg hover:shadow-xl">
+                            Daftar
+                        </button>
+                    `;
+                }
+            }
+        };
+
+        // UI Utilities
+        const ui = {
+            showToast: (message, type = 'info') => {
+                const toast = document.getElementById('toast');
+                const title = document.getElementById('toast-title');
+                const msg = document.getElementById('toast-message');
+                const icon = document.getElementById('toast-icon');
+                
+                title.textContent = type === 'success' ? 'Berhasil!' : type === 'error' ? 'Error!' : 'Info';
+                msg.textContent = message;
+                
+                const colors = {
+                    success: 'text-green-500 border-green-500',
+                    error: 'text-red-500 border-red-500',
+                    info: 'text-primary border-primary'
+                };
+                
+                toast.firstElementChild.className = `bg-white border-l-4 rounded-lg shadow-2xl p-4 flex items-center ${colors[type]}`;
+                icon.innerHTML = type === 'success' ? '<i class="fas fa-check-circle"></i>' : type === 'error' ? '<i class="fas fa-exclamation-circle"></i>' : '<i class="fas fa-info-circle"></i>';
+                
+                toast.classList.remove('translate-y-20', 'opacity-0');
+                setTimeout(() => {
+                    toast.classList.add('translate-y-20', 'opacity-0');
+                }, 3000);
+            },
+            formatTime: (seconds) => {
+                const mins = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            }
+        };
+
+        // Router
+        const router = {
+            currentPage: 'home',
+            navigate: (page) => {
+                router.currentPage = page;
+                window.scrollTo(0, 0);
+                
+                // Update nav active state
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.classList.remove('text-primary');
+                    link.classList.add('text-gray-700');
+                });
+                
+                const pages = {
+                    'home': views.home,
+                    'materials': views.materials,
+                    'material-detail': views.materialDetail,
+                    'tryout': views.tryout,
+                    'tryout-exam': views.tryoutExam,
+                    'result': views.result,
+                    'ranking': views.ranking,
+                    'dashboard': views.dashboard,
+                    'profile': views.profile,
+                    'admin': views.admin
+                };
+                
+                if (pages[page]) {
+                    document.getElementById('app').innerHTML = pages[page]();
+                }
+                
+                // Re-attach event listeners if needed
+                if (page === 'material-detail' && window.currentMaterialId) {
+                    views.attachMaterialDetailListeners(window.currentMaterialId);
+                }
+            }
+        };
+
+        // Views
+        const views = {
+            home: () => `
+                <div class="animate-fade-in">
+                    <!-- Hero Section -->
+                    <div class="relative bg-gradient-to-br from-primary via-blue-600 to-secondary overflow-hidden">
+                        <div class="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg%20width%3D%2260%22%20height%3D%2260%22%20viewBox%3D%220%200%2060%2060%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cg%20fill%3D%22none%22%20fill-rule%3D%22evenodd%22%3E%3Cg%20fill%3D%22%23ffffff%22%20fill-opacity%3D%220.05%22%3E%3Cpath%20d%3D%22M36%2034v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6%2034v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6%204V0H4v4H0v2h4v4h2V6h4V4H6z%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')] opacity-20"></div>
+                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 relative z-10">
+                            <div class="text-center">
+                                <h1 class="text-4xl tracking-tight font-extrabold text-white sm:text-5xl md:text-6xl animate-slide-up">
+                                    <span class="block">Persiapkan Dirimu</span>
+                                    <span class="block text-accent">Menjadi ASN Profesional</span>
+                                </h1>
+                                <p class="mt-3 max-w-md mx-auto text-base text-blue-100 sm:text-lg md:mt-5 md:text-xl md:max-w-3xl animate-slide-up" style="animation-delay: 0.1s">
+                                    Platform lengkap dengan materi SKD, ribuan soal latihan, dan tryout berkala untuk memastikan kelulusan CPNS-mu.
+                                </p>
+                                <div class="mt-10 max-w-sm mx-auto sm:max-w-none sm:flex sm:justify-center animate-slide-up" style="animation-delay: 0.2s">
+                                    <div class="space-y-4 sm:space-y-0 sm:mx-auto sm:inline-grid sm:grid-cols-2 sm:gap-5">
+                                        <button onclick="router.navigate('tryout')" class="flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-full text-primary bg-white hover:bg-gray-50 md:py-4 md:text-lg md:px-10 shadow-lg hover:shadow-xl transition transform hover:scale-105">
+                                            Mulai Tryout
+                                        </button>
+                                        <button onclick="router.navigate('materials')" class="flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-full text-white bg-accent hover:bg-yellow-500 md:py-4 md:text-lg md:px-10 shadow-lg hover:shadow-xl transition transform hover:scale-105">
+                                            Lihat Materi
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-gray-50 to-transparent"></div>
+                    </div>
+
+                    <!-- Stats Section -->
+                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 relative z-20">
+                        <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
+                            <div class="bg-white overflow-hidden shadow-lg rounded-2xl hover-lift">
+                                <div class="p-5">
+                                    <div class="flex items-center">
+                                        <div class="flex-shrink-0 bg-blue-100 rounded-md p-3">
+                                            <i class="fas fa-book text-primary text-2xl"></i>
+                                        </div>
+                                        <div class="ml-5 w-0 flex-1">
+                                            <dl>
+                                                <dt class="text-sm font-medium text-gray-500 truncate">Total Materi</dt>
+                                                <dd class="text-3xl font-bold text-gray-900">${store.materials.length}</dd>
+                                            </dl>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-white overflow-hidden shadow-lg rounded-2xl hover-lift">
+                                <div class="p-5">
+                                    <div class="flex items-center">
+                                        <div class="flex-shrink-0 bg-green-100 rounded-md p-3">
+                                            <i class="fas fa-question-circle text-success text-2xl"></i>
+                                        </div>
+                                        <div class="ml-5 w-0 flex-1">
+                                            <dl>
+                                                <dt class="text-sm font-medium text-gray-500 truncate">Total Soal</dt>
+                                                <dd class="text-3xl font-bold text-gray-900">${store.materials.reduce((acc, m) => acc + m.questions.length, 0)}</dd>
+                                            </dl>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-white overflow-hidden shadow-lg rounded-2xl hover-lift">
+                                <div class="p-5">
+                                    <div class="flex items-center">
+                                        <div class="flex-shrink-0 bg-yellow-100 rounded-md p-3">
+                                            <i class="fas fa-users text-accent text-2xl"></i>
+                                        </div>
+                                        <div class="ml-5 w-0 flex-1">
+                                            <dl>
+                                                <dt class="text-sm font-medium text-gray-500 truncate">Peserta Terdaftar</dt>
+                                                <dd class="text-3xl font-bold text-gray-900">${store.users.length}</dd>
+                                            </dl>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Features -->
+                    <div class="py-20 bg-gray-50">
+                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div class="text-center">
+                                <h2 class="text-base text-primary font-semibold tracking-wide uppercase">Fitur Unggulan</h2>
+                                <p class="mt-2 text-3xl leading-8 font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+                                    Semua yang Kamu Butuhkan
+                                </p>
+                            </div>
+                            <div class="mt-16">
+                                <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+                                    ${[
+                                        {icon: 'fa-brain', title: 'Materi Lengkap', desc: 'TWK, TIU, dan TKP terstruktur dengan baik', color: 'blue'},
+                                        {icon: 'fa-clock', title: 'Tryout Realtime', desc: 'Simulasi ujian dengan timer dan sistem penilaian', color: 'green'},
+                                        {icon: 'fa-chart-line', title: 'Analisis Nilai', desc: 'Tracking progress dan analisis kelemahan', color: 'yellow'},
+                                        {icon: 'fa-mobile-alt', title: 'Akses Mobile', desc: 'Belajar kapan saja, di mana saja', color: 'purple'},
+                                        {icon: 'fa-users', title: 'Komunitas', desc: 'Diskusi dan berbagi tips dengan pejuang lain', color: 'pink'},
+                                        {icon: 'fa-shield-alt', title: 'Soal Terupdate', desc: 'Selalu update sesuai kisi-kisi terbaru', color: 'indigo'}
+                                    ].map(f => `
+                                        <div class="pt-6 hover-lift">
+                                            <div class="flow-root bg-white rounded-lg px-6 pb-8 shadow-lg h-full">
+                                                <div class="-mt-6">
+                                                    <div class="inline-flex items-center justify-center p-3 bg-${f.color}-500 rounded-md shadow-lg">
+                                                        <i class="fas ${f.icon} text-white text-xl"></i>
+                                                    </div>
+                                                    <h3 class="mt-8 text-lg font-medium text-gray-900 tracking-tight">${f.title}</h3>
+                                                    <p class="mt-5 text-base text-gray-500">${f.desc}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `,
+
+            materials: () => `
+                <div class="animate-fade-in max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                    <div class="text-center mb-12">
+                        <h1 class="text-4xl font-bold text-gray-900 mb-4">Materi Pembelajaran</h1>
+                        <p class="text-lg text-gray-600">Pilih kategori dan mulai belajar sesuai kebutuhanmu</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+                        ${['TWK', 'TIU', 'TKP'].map((cat, idx) => {
+                            const count = store.materials.filter(m => m.category === cat).length;
+                            const colors = ['red', 'blue', 'green'];
+                            const icons = ['fa-flag', 'fa-calculator', 'fa-user-check'];
+                            return `
+                                <div class="bg-white rounded-2xl shadow-lg p-6 border-t-4 border-${colors[idx]}-500 hover-lift cursor-pointer" onclick="views.filterMaterials('${cat}')">
+                                    <div class="flex items-center justify-between mb-4">
+                                        <div class="w-12 h-12 bg-${colors[idx]}-100 rounded-full flex items-center justify-center">
+                                            <i class="fas ${icons[idx]} text-${colors[idx]}-600 text-xl"></i>
+                                        </div>
+                                        <span class="text-2xl font-bold text-${colors[idx]}-600">${count}</span>
+                                    </div>
+                                    <h3 class="text-xl font-bold text-gray-900 mb-2">${cat}</h3>
+                                    <p class="text-gray-600 text-sm mb-4">${cat === 'TWK' ? 'Tes Wawasan Kebangsaan' : cat === 'TIU' ? 'Tes Intelegensia Umum' : 'Tes Karakteristik Pribadi'}</p>
+                                    <button class="w-full py-2 rounded-lg bg-${colors[idx]}-50 text-${colors[idx]}-600 font-medium hover:bg-${colors[idx]}-100 transition">Lihat Materi</button>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <div id="materials-list" class="space-y-6">
+                        ${views.renderMaterialsList()}
+                    </div>
+                </div>
+            `,
+
+            renderMaterialsList: (filter = null) => {
+                const materials = filter ? store.materials.filter(m => m.category === filter) : store.materials;
+                if (materials.length === 0) return '<p class="text-center text-gray-500 py-8">Belum ada materi tersedia</p>';
+                
+                return materials.map(m => `
+                    <div class="bg-white rounded-xl shadow-md p-6 hover:shadow-lg transition border border-gray-100">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <div class="flex items-center space-x-2 mb-2">
+                                    <span class="px-3 py-1 rounded-full text-xs font-bold ${m.category === 'TWK' ? 'bg-red-100 text-red-700' : m.category === 'TIU' ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700'}">
+                                        ${m.category}
+                                    </span>
+                                    <span class="text-gray-400 text-sm"><i class="fas fa-question-circle mr-1"></i> ${m.questions.length} Soal</span>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-900 mb-2">${m.title}</h3>
+                                <p class="text-gray-600 mb-4 line-clamp-2">${m.content}</p>
+                                <button onclick="views.openMaterialDetail(${m.id})" class="text-primary font-medium hover:text-blue-700 flex items-center group">
+                                    Pelajari Materi <i class="fas fa-arrow-right ml-2 transform group-hover:translate-x-1 transition"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            },
+
+            filterMaterials: (category) => {
+                document.getElementById('materials-list').innerHTML = views.renderMaterialsList(category);
+            },
+
+            openMaterialDetail: (id) => {
+                window.currentMaterialId = id;
+                router.navigate('material-detail');
+            },
+
+            materialDetail: (id = window.currentMaterialId) => {
+                const material = store.materials.find(m => m.id === id);
+                if (!material) return '<div class="p-8 text-center">Materi tidak ditemukan</div>';
+                
+                return `
+                    <div class="animate-fade-in max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                        <button onclick="router.navigate('materials')" class="mb-6 text-gray-600 hover:text-primary flex items-center">
+                            <i class="fas fa-arrow-left mr-2"></i> Kembali
+                        </button>
+                        
+                        <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                            <div class="bg-gradient-to-r from-primary to-secondary p-8 text-white">
+                                <span class="inline-block px-3 py-1 bg-white/20 rounded-full text-sm font-medium mb-4">${material.category}</span>
+                                <h1 class="text-3xl font-bold mb-2">${material.title}</h1>
+                                <p class="text-blue-100">${material.questions.length} Soal Latihan Tersedia</p>
+                            </div>
+                            
+                            <div class="p-8">
+                                <div class="prose max-w-none mb-8">
+                                    <h3 class="text-xl font-bold text-gray-900 mb-4">Materi Pembelajaran</h3>
+                                    <div class="bg-blue-50 border-l-4 border-primary p-4 rounded-r-lg">
+                                        <p class="text-gray-700 leading-relaxed">${material.content}</p>
+                                    </div>
+                                </div>
+
+                                <div class="border-t pt-8">
+                                    <h3 class="text-xl font-bold text-gray-900 mb-6">Latihan Soal</h3>
+                                    <div id="questions-container" class="space-y-6">
+                                        ${material.questions.map((q, idx) => `
+                                            <div class="bg-gray-50 rounded-xl p-6 question-item" data-question-id="${q.id}">
+                                                <div class="flex items-start space-x-4">
+                                                    <span class="flex-shrink-0 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center font-bold text-sm">${idx + 1}</span>
+                                                    <div class="flex-1">
+                                                        <p class="font-medium text-gray-900 mb-4">${q.question}</p>
+                                                        <div class="space-y-2">
+                                                            ${q.options.map((opt, optIdx) => `
+                                                                <label class="flex items-center p-3 bg-white rounded-lg border border-gray-200 cursor-pointer hover:border-primary hover:bg-blue-50 transition option-label" data-idx="${optIdx}">
+                                                                    <input type="radio" name="q${q.id}" value="${optIdx}" class="mr-3 text-primary focus:ring-primary" onchange="views.selectOption(${q.id}, ${optIdx}, ${q.correct})">
+                                                                    <span class="text-gray-700">${opt}</span>
+                                                                </label>
+                                                            `).join('')}
+                                                        </div>
+                                                        <div class="explanation mt-4 hidden p-4 bg-green-50 border border-green-200 rounded-lg">
+                                                            <p class="text-green-800 font-medium mb-1"><i class="fas fa-check-circle mr-2"></i>Jawaban Benar: ${q.options[q.correct]}</p>
+                                                            <p class="text-green-700 text-sm">${q.explanation}</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            },
+
+            selectOption: (questionId, selectedIdx, correctIdx) => {
+                const container = document.querySelector(`[data-question-id="${questionId}"]`);
+                const labels = container.querySelectorAll('.option-label');
+                const explanation = container.querySelector('.explanation');
+                
+                labels.forEach((label, idx) => {
+                    label.classList.remove('bg-blue-50', 'border-primary', 'bg-green-100', 'border-green-500', 'bg-red-100', 'border-red-500');
+                    label.querySelector('input').disabled = true;
+                    
+                    if (idx === correctIdx) {
+                        label.classList.add('bg-green-100', 'border-green-500');
+                    } else if (idx === selectedIdx && idx !== correctIdx) {
+                        label.classList.add('bg-red-100', 'border-red-500');
+                    }
+                });
+                
+                explanation.classList.remove('hidden');
+            },
+
+            tryout: () => `
+                <div class="animate-fade-in max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                    <div class="text-center mb-12">
+                        <h1 class="text-4xl font-bold text-gray-900 mb-4">Tryout CPNS</h1>
+                        <p class="text-lg text-gray-600">Uji kemampuanmu dengan simulasi ujian sesungguhnya</p>
+                    </div>
+
+                    ${!store.currentUser ? `
+                        <div class="bg-yellow-50 border-l-4 border-yellow-400 p-6 rounded-r-lg max-w-2xl mx-auto text-center">
+                            <i class="fas fa-lock text-yellow-400 text-3xl mb-3"></i>
+                            <h3 class="text-lg font-bold text-yellow-800 mb-2">Login Diperlukan</h3>
+                            <p class="text-yellow-700 mb-4">Silakan login atau daftar untuk mengikuti tryout</p>
+                            <button onclick="auth.openModal()" class="bg-yellow-400 hover:bg-yellow-500 text-white px-6 py-2 rounded-lg font-medium transition">Login Sekarang</button>
+                        </div>
+                    ` : `
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                            ${store.tryouts.map(t => `
+                                <div class="bg-white rounded-2xl shadow-lg overflow-hidden hover-lift">
+                                    <div class="h-32 bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
+                                        <i class="fas fa-file-alt text-white text-5xl opacity-50"></i>
+                                    </div>
+                                    <div class="p-6">
+                                        <h3 class="text-xl font-bold text-gray-900 mb-2">${t.title}</h3>
+                                        <p class="text-gray-600 text-sm mb-4">${t.description}</p>
+                                        <div class="flex items-center text-sm text-gray-500 mb-4 space-x-4">
+                                            <span><i class="fas fa-clock mr-1"></i> ${t.duration} menit</span>
+                                            <span><i class="fas fa-question-circle mr-1"></i> ${t.questions.length} soal</span>
+                                        </div>
+                                        <button onclick="views.startTryout(${t.id})" class="w-full bg-primary hover:bg-blue-700 text-white font-medium py-3 rounded-lg transition transform hover:scale-105 shadow-md">
+                                            Mulai Tryout
+                                        </button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `}
+
+                    ${store.currentUser && store.results.length > 0 ? `
+                        <div class="mt-16">
+                            <h2 class="text-2xl font-bold text-gray-900 mb-6">Riwayat Tryout</h2>
+                            <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                                <table class="min-w-full divide-y divide-gray-200">
+                                    <thead class="bg-gray-50">
+                                        <tr>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tryout</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nilai</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="bg-white divide-y divide-gray-200">
+                                        ${store.results.filter(r => r.userId === store.currentUser.id).map(r => {
+                                            const tryout = store.tryouts.find(t => t.id === r.tryoutId);
+                                            const score = (r.correct / r.total * 100).toFixed(1);
+                                            const passed = score >= 60;
+                                            return `
+                                                <tr class="hover:bg-gray-50">
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${tryout ? tryout.title : 'Unknown'}</td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${new Date(r.date).toLocaleDateString('id-ID')}</td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-bold ${passed ? 'text-green-600' : 'text-red-600'}">${score}</td>
+                                                    <td class="px-6 py-4 whitespace-nowrap">
+                                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${passed ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                                                            ${passed ? 'Lulus' : 'Remedial'}
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            `;
+                                        }).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+            `,
+
+            startTryout: (tryoutId) => {
+                if (!confirm('Apakah Anda yakin ingin memulai tryout? Waktu akan berjalan setelah Anda mengkonfirmasi.')) return;
+                
+                window.currentTryout = {
+                    id: tryoutId,
+                    answers: {},
+                    currentQuestion: 0,
+                    timeLeft: store.tryouts.find(t => t.id === tryoutId).duration * 60,
+                    questions: store.tryouts.find(t => t.id === tryoutId).questions
+                };
+                
+                router.navigate('tryout-exam');
+                views.startTimer();
+            },
+
+            tryoutExam: () => {
+                const exam = window.currentTryout;
+                if (!exam) return router.navigate('tryout');
+                
+                const q = exam.questions[exam.currentQuestion];
+                const progress = ((exam.currentQuestion + 1) / exam.questions.length) * 100;
+                
+                return `
+                    <div class="min-h-screen bg-gray-100 flex">
+                        <!-- Sidebar -->
+                        <div class="w-64 bg-white shadow-lg hidden md:flex flex-col">
+                            <div class="p-6 border-b">
+                                <h3 class="font-bold text-gray-900">Navigasi Soal</h3>
+                                <p class="text-sm text-gray-500 mt-1">Klik nomor untuk loncat</p>
+                            </div>
+                            <div class="flex-1 overflow-y-auto p-4">
+                                <div class="grid grid-cols-5 gap-2">
+                                    ${exam.questions.map((_, idx) => `
+                                        <button onclick="views.jumpToQuestion(${idx})" 
+                                            class="w-10 h-10 rounded-lg text-sm font-medium transition ${idx === exam.currentQuestion ? 'bg-primary text-white' : exam.answers[exam.questions[idx].id] !== undefined ? 'bg-green-100 text-green-700 border-2 border-green-500' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}">
+                                            ${idx + 1}
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            <div class="p-4 border-t bg-gray-50">
+                                <button onclick="views.finishTryout()" class="w-full bg-red-500 hover:bg-red-600 text-white py-2 rounded-lg font-medium transition">
+                                    Akhiri Ujian
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Main Content -->
+                        <div class="flex-1 flex flex-col">
+                            <!-- Header -->
+                            <div class="bg-white shadow-sm border-b px-6 py-4 flex items-center justify-between">
+                                <div>
+                                    <h2 class="text-lg font-bold text-gray-900">Soal ${exam.currentQuestion + 1} dari ${exam.questions.length}</h2>
+                                    <div class="w-48 h-2 bg-gray-200 rounded-full mt-2">
+                                        <div class="h-full bg-primary rounded-full transition-all duration-300" style="width: ${progress}%"></div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-4">
+                                    <div class="text-2xl font-mono font-bold ${exam.timeLeft < 300 ? 'text-red-600 timer-warning' : 'text-gray-900'}" id="timer-display">
+                                        ${ui.formatTime(exam.timeLeft)}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Question -->
+                            <div class="flex-1 overflow-y-auto p-6">
+                                <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-lg p-8">
+                                    <div class="mb-6">
+                                        <span class="inline-block px-3 py-1 rounded-full text-xs font-bold mb-4 ${q.category === 'TWK' ? 'bg-red-100 text-red-700' : q.category === 'TIU' ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700'}">
+                                            ${q.category}
+                                        </span>
+                                        <h3 class="text-xl font-medium text-gray-900 leading-relaxed">${q.question}</h3>
+                                    </div>
+                                    
+                                    <div class="space-y-3">
+                                        ${q.options.map((opt, idx) => `
+                                            <button onclick="views.answerQuestion(${idx})" 
+                                                class="w-full text-left p-4 rounded-xl border-2 transition all duration-200 ${exam.answers[q.id] === idx ? 'border-primary bg-blue-50 text-primary' : 'border-gray-200 hover:border-blue-300 hover:bg-blue-50'}">
+                                                <div class="flex items-center">
+                                                    <span class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-sm font-bold mr-3 ${exam.answers[q.id] === idx ? 'bg-primary text-white' : ''}">${String.fromCharCode(65 + idx)}</span>
+                                                    <span class="flex-1">${opt}</span>
+                                                    ${exam.answers[q.id] === idx ? '<i class="fas fa-check-circle text-primary"></i>' : ''}
+                                                </div>
+                                            </button>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Footer Navigation -->
+                            <div class="bg-white border-t px-6 py-4 flex justify-between items-center">
+                                <button onclick="views.prevQuestion()" ${exam.currentQuestion === 0 ? 'disabled' : ''} 
+                                    class="px-6 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition">
+                                    <i class="fas fa-arrow-left mr-2"></i> Sebelumnya
+                                </button>
+                                
+                                <span class="md:hidden text-sm text-gray-500">${exam.currentQuestion + 1}/${exam.questions.length}</span>
+                                
+                                <button onclick="views.nextQuestion()" ${exam.currentQuestion === exam.questions.length - 1 ? 'disabled' : ''} 
+                                    class="px-6 py-2 rounded-lg bg-primary text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition">
+                                    Selanjutnya <i class="fas fa-arrow-right ml-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            },
+
+            startTimer: () => {
+                window.timerInterval = setInterval(() => {
+                    window.currentTryout.timeLeft--;
+                    const timerEl = document.getElementById('timer-display');
+                    if (timerEl) {
+                        timerEl.textContent = ui.formatTime(window.currentTryout.timeLeft);
+                        if (window.currentTryout.timeLeft < 300) {
+                            timerEl.classList.add('timer-warning');
+                        }
+                    }
+                    
+                    if (window.currentTryout.timeLeft <= 0) {
+                        clearInterval(window.timerInterval);
+                        views.finishTryout(true);
+                    }
+                }, 1000);
+            },
+
+            answerQuestion: (optionIndex) => {
+                const exam = window.currentTryout;
+                exam.answers[exam.questions[exam.currentQuestion].id] = optionIndex;
+                
+                // Auto next after short delay
+                setTimeout(() => {
+                    if (exam.currentQuestion < exam.questions.length - 1) {
+                        views.nextQuestion();
+                    }
+                }, 500);
+                
+                router.navigate('tryout-exam');
+            },
+
+            nextQuestion: () => {
+                if (window.currentTryout.currentQuestion < window.currentTryout.questions.length - 1) {
+                    window.currentTryout.currentQuestion++;
+                    router.navigate('tryout-exam');
+                }
+            },
+
+            prevQuestion: () => {
+                if (window.currentTryout.currentQuestion > 0) {
+                    window.currentTryout.currentQuestion--;
+                    router.navigate('tryout-exam');
+                }
+            },
+
+            jumpToQuestion: (idx) => {
+                window.currentTryout.currentQuestion = idx;
+                router.navigate('tryout-exam');
+            },
+
+            finishTryout: (auto = false) => {
+                if (!auto && !confirm('Yakin ingin mengakhiri tryout? Jawaban yang belum diisi akan dianggap salah.')) return;
+                
+                clearInterval(window.timerInterval);
+                
+                const exam = window.currentTryout;
+                let correct = 0;
+                
+                exam.questions.forEach(q => {
+                    if (exam.answers[q.id] === q.correct) correct++;
+                });
+                
+                const result = {
+                    id: Date.now(),
+                    userId: store.currentUser.id,
+                    tryoutId: exam.id,
+                    correct: correct,
+                    total: exam.questions.length,
+                    answers: exam.answers,
+                    date: new Date().toISOString()
+                };
+                
+                store.results.push(result);
+                localStorage.setItem('cpns_results', JSON.stringify(store.results));
+                
+                window.currentResult = result;
+                router.navigate('result');
+            },
+
+            result: () => {
+                const result = window.currentResult;
+                if (!result) return router.navigate('tryout');
+                
+                const percentage = (result.correct / result.total * 100).toFixed(1);
+                const passed = percentage >= 60;
+                
+                return `
+                    <div class="animate-fade-in min-h-screen bg-gray-50 py-12">
+                        <div class="max-w-2xl mx-auto px-4">
+                            <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+                                <div class="bg-gradient-to-r ${passed ? 'from-green-500 to-green-600' : 'from-red-500 to-red-600'} p-8 text-center text-white">
+                                    <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center mx-auto mb-4 text-4xl ${passed ? 'text-green-500' : 'text-red-500'}">
+                                        <i class="fas ${passed ? 'fa-trophy' : 'fa-times'}"></i>
+                                    </div>
+                                    <h2 class="text-3xl font-bold mb-2">${passed ? 'Selamat!' : 'Perlu Latihan Lagi'}</h2>
+                                    <p class="text-white/90">${passed ? 'Anda lulus passing grade' : 'Belum mencapai passing grade'}</p>
+                                </div>
+                                
+                                <div class="p-8">
+                                    <div class="text-center mb-8">
+                                        <div class="inline-flex items-center justify-center w-32 h-32 rounded-full border-4 ${passed ? 'border-green-500' : 'border-red-500'} mb-4 relative">
+                                            <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                                                <circle cx="50" cy="50" r="45" fill="none" stroke="#e5e7eb" stroke-width="8"/>
+                                                <circle cx="50" cy="50" r="45" fill="none" stroke="${passed ? '#10b981' : '#ef4444'}" stroke-width="8" 
+                                                    stroke-dasharray="${2 * Math.PI * 45}" 
+                                                    stroke-dashoffset="${2 * Math.PI * 45 * (1 - percentage/100)}"
+                                                    stroke-linecap="round"
+                                                    class="transition-all duration-1000"/>
+                                            </svg>
+                                            <span class="absolute text-3xl font-bold text-gray-900">${percentage}</span>
+                                        </div>
+                                        <p class="text-gray-600">Nilai Akhir</p>
+                                    </div>
+                                    
+                                    <div class="grid grid-cols-3 gap-4 mb-8">
+                                        <div class="text-center p-4 bg-green-50 rounded-xl">
+                                            <p class="text-2xl font-bold text-green-600">${result.correct}</p>
+                                            <p class="text-sm text-green-700">Benar</p>
+                                        </div>
+                                        <div class="text-center p-4 bg-red-50 rounded-xl">
+                                            <p class="text-2xl font-bold text-red-600">${result.total - result.correct}</p>
+                                            <p class="text-sm text-red-700">Salah</p>
+                                        </div>
+                                        <div class="text-center p-4 bg-blue-50 rounded-xl">
+                                            <p class="text-2xl font-bold text-blue-600">${result.total}</p>
+                                            <p class="text-sm text-blue-700">Total</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex space-x-4">
+                                        <button onclick="router.navigate('tryout')" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium py-3 rounded-lg transition">
+                                            Kembali
+                                        </button>
+                                        <button onclick="views.reviewAnswers()" class="flex-1 bg-primary hover:bg-blue-700 text-white font-medium py-3 rounded-lg transition">
+                                            Review Jawaban
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            },
+
+            ranking: () => {
+                const allResults = store.results.map(r => {
+                    const user = store.users.find(u => u.id === r.userId);
+                    const score = (r.correct / r.total * 100).toFixed(1);
+                    return { ...r, userName: user ? user.name : 'Unknown', score: parseFloat(score) };
+                }).sort((a, b) => b.score - a.score);
+
+                return `
+                    <div class="animate-fade-in max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                        <div class="text-center mb-12">
+                            <h1 class="text-4xl font-bold text-gray-900 mb-4">Peringkat Peserta</h1>
+                            <p class="text-lg text-gray-600">Lihat posisimu di antara pejuang CPNS lainnya</p>
+                        </div>
+
+                        <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                            <div class="bg-gradient-to-r from-yellow-400 via-yellow-500 to-yellow-600 p-6 text-center">
+                                <i class="fas fa-crown text-white text-4xl mb-2"></i>
+                                <h2 class="text-2xl font-bold text-white">Top Performers</h2>
+                            </div>
+                            
+                            ${allResults.length === 0 ? `
+                                <div class="p-12 text-center text-gray-500">
+                                    <i class="fas fa-chart-bar text-4xl mb-4 text-gray-300"></i>
+                                    <p>Belum ada data tryout</p>
+                                </div>
+                            ` : `
+                                <div class="divide-y divide-gray-200">
+                                    ${allResults.slice(0, 10).map((r, idx) => `
+                                        <div class="flex items-center p-6 hover:bg-gray-50 transition ${r.userId === (store.currentUser ? store.currentUser.id : null) ? 'bg-blue-50 border-l-4 border-primary' : ''}">
+                                            <div class="flex-shrink-0 w-12 text-center">
+                                                ${idx < 3 ? `
+                                                    <i class="fas fa-medal text-2xl ${idx === 0 ? 'text-yellow-400' : idx === 1 ? 'text-gray-400' : 'text-orange-400'}"></i>
+                                                ` : `
+                                                    <span class="text-2xl font-bold text-gray-400">#${idx + 1}</span>
+                                                `}
+                                            </div>
+                                            <div class="flex-shrink-0 ml-4">
+                                                <div class="w-12 h-12 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-white font-bold">
+                                                    ${r.userName.charAt(0)}
+                                                </div>
+                                            </div>
+                                            <div class="ml-6 flex-1">
+                                                <h3 class="text-lg font-medium text-gray-900">${r.userName}</h3>
+                                                <p class="text-sm text-gray-500">${new Date(r.date).toLocaleDateString('id-ID')}</p>
+                                            </div>
+                                            <div class="text-right">
+                                                <span class="text-2xl font-bold ${r.score >= 60 ? 'text-green-600' : 'text-red-600'}">${r.score}</span>
+                                                <span class="text-sm text-gray-500 block">poin</span>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                `;
+            },
+
+            dashboard: () => {
+                if (!store.currentUser) return router.navigate('home');
+                
+                const userResults = store.results.filter(r => r.userId === store.currentUser.id);
+                const avgScore = userResults.length > 0 ? 
+                    (userResults.reduce((acc, r) => acc + (r.correct / r.total * 100), 0) / userResults.length).toFixed(1) : 0;
+                
+                return `
+                    <div class="animate-fade-in max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                        <div class="mb-8">
+                            <h1 class="text-3xl font-bold text-gray-900">Dashboard</h1>
+                            <p class="text-gray-600">Selamat datang kembali, ${store.currentUser.name}</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                            <div class="bg-white p-6 rounded-2xl shadow-md">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="text-gray-500 text-sm font-medium">Tryout Diikuti</h3>
+                                    <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-primary">
+                                        <i class="fas fa-clipboard-check"></i>
+                                    </div>
+                                </div>
+                                <p class="text-3xl font-bold text-gray-900">${userResults.length}</p>
+                            </div>
+                            
+                            <div class="bg-white p-6 rounded-2xl shadow-md">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="text-gray-500 text-sm font-medium">Rata-rata Nilai</h3>
+                                    <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center text-success">
+                                        <i class="fas fa-chart-line"></i>
+                                    </div>
+                                </div>
+                                <p class="text-3xl font-bold ${avgScore >= 60 ? 'text-green-600' : 'text-red-600'}">${avgScore}</p>
+                            </div>
+                            
+                            <div class="bg-white p-6 rounded-2xl shadow-md">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="text-gray-500 text-sm font-medium">Progress Belajar</h3>
+                                    <div class="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center text-accent">
+                                        <i class="fas fa-trophy"></i>
+                                    </div>
+                                </div>
+                                <p class="text-3xl font-bold text-gray-900">${Math.min(userResults.length * 10, 100)}%</p>
+                                <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                                    <div class="bg-accent h-2 rounded-full" style="width: ${Math.min(userResults.length * 10, 100)}%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                            <div class="bg-white rounded-2xl shadow-md p-6">
+                                <h3 class="text-lg font-bold text-gray-900 mb-4">Aktivitas Terbaru</h3>
+                                ${userResults.length === 0 ? `
+                                    <p class="text-gray-500 text-center py-8">Belum ada aktivitas tryout</p>
+                                ` : `
+                                    <div class="space-y-4">
+                                        ${userResults.slice(-5).reverse().map(r => {
+                                            const tryout = store.tryouts.find(t => t.id === r.tryoutId);
+                                            const score = (r.correct / r.total * 100).toFixed(1);
+                                            return `
+                                                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                                    <div>
+                                                        <p class="font-medium text-gray-900">${tryout ? tryout.title : 'Tryout'}</p>
+                                                        <p class="text-sm text-gray-500">${new Date(r.date).toLocaleDateString('id-ID')}</p>
+                                                    </div>
+                                                    <span class="text-lg font-bold ${score >= 60 ? 'text-green-600' : 'text-red-600'}">${score}</span>
+                                                </div>
+                                            `;
+                                        }).join('')}
+                                    </div>
+                                `}
+                            </div>
+
+                            <div class="bg-white rounded-2xl shadow-md p-6">
+                                <h3 class="text-lg font-bold text-gray-900 mb-4">Rekomendasi Belajar</h3>
+                                <div class="space-y-4">
+                                    <div class="p-4 border-l-4 border-primary bg-blue-50 rounded-r-lg">
+                                        <h4 class="font-medium text-primary mb-1">Kerjakan Tryout Harian</h4>
+                                        <p class="text-sm text-gray-600">Tingkatkan konsistensi belajarmu dengan tryout rutin</p>
+                                    </div>
+                                    <div class="p-4 border-l-4 border-accent bg-yellow-50 rounded-r-lg">
+                                        <h4 class="font-medium text-yellow-700 mb-1">Review Materi TWK</h4>
+                                        <p class="text-sm text-gray-600">Perkuat pemahamanmu tentang Pancasila dan UUD 1945</p>
+                                    </div>
+                                    <div class="p-4 border-l-4 border-success bg-green-50 rounded-r-lg">
+                                        <h4 class="font-medium text-green-700 mb-1">Latihan Soal TIU</h4>
+                                        <p class="text-sm text-gray-600">Asah kemampuan logika dan numerikmu</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            },
+
+            admin: () => {
+                if (!store.currentUser || store.currentUser.role !== 'superadmin') {
+                    return `
+                        <div class="min-h-screen flex items-center justify-center">
+                            <div class="text-center">
+                                <i class="fas fa-lock text-6xl text-gray-300 mb-4"></i>
+                                <h1 class="text-2xl font-bold text-gray-900 mb-2">Akses Ditolak</h1>
+                                <p class="text-gray-600">Anda tidak memiliki izin untuk mengakses halaman ini</p>
+                                <button onclick="router.navigate('home')" class="mt-4 text-primary hover:underline">Kembali ke Beranda</button>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="min-h-screen bg-gray-100 flex">
+                        <!-- Sidebar -->
+                        <div class="w-64 bg-white shadow-lg">
+                            <div class="p-6 border-b">
+                                <h2 class="text-xl font-bold text-gray-900">Admin Panel</h2>
+                                <p class="text-sm text-gray-500">Super Administrator</p>
+                            </div>
+                            <nav class="p-4 space-y-2">
+                                <button onclick="views.showAdminSection('materials')" class="w-full text-left px-4 py-3 rounded-lg hover:bg-gray-100 flex items-center space-x-3 text-gray-700 sidebar-item active" id="nav-materials">
+                                    <i class="fas fa-book w-5"></i>
+                                    <span>Kelola Materi</span>
+                                </button>
+                                <button onclick="views.showAdminSection('questions')" class="w-full text-left px-4 py-3 rounded-lg hover:bg-gray-100 flex items-center space-x-3 text-gray-700 sidebar-item" id="nav-questions">
+                                    <i class="fas fa-question-circle w-5"></i>
+                                    <span>Kelola Soal</span>
+                                </button>
+                                <button onclick="views.showAdminSection('tryouts')" class="w-full text-left px-4 py-3 rounded-lg hover:bg-gray-100 flex items-center space-x-3 text-gray-700 sidebar-item" id="nav-tryouts">
+                                    <i class="fas fa-clipboard-list w-5"></i>
+                                    <span>Kelola Tryout</span>
+                                </button>
+                                <button onclick="views.showAdminSection('users')" class="w-full text-left px-4 py-3 rounded-lg hover:bg-gray-100 flex items-center space-x-3 text-gray-700 sidebar-item" id="nav-users">
+                                    <i class="fas fa-users w-5"></i>
+                                    <span>Kelola User</span>
+                                </button>
+                            </nav>
+                        </div>
+
+                        <!-- Main Content -->
+                        <div class="flex-1 overflow-y-auto p-8">
+                            <div id="admin-content">
+                                ${views.adminMaterials()}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            },
+
+            showAdminSection: (section) => {
+                document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+                document.getElementById(`nav-${section}`).classList.add('active');
+                
+                const content = document.getElementById('admin-content');
+                switch(section) {
+                    case 'materials': content.innerHTML = views.adminMaterials(); break;
+                    case 'questions': content.innerHTML = views.adminQuestions(); break;
+                    case 'tryouts': content.innerHTML = views.adminTryouts(); break;
+                    case 'users': content.innerHTML = views.adminUsers(); break;
+                }
+            },
+
+            adminMaterials: () => `
+                <div class="animate-fade-in">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-gray-900">Kelola Materi</h2>
+                        <button onclick="views.showAddMaterialForm()" class="bg-primary hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition">
+                            <i class="fas fa-plus"></i>
+                            <span>Tambah Materi</span>
+                        </button>
+                    </div>
+
+                    <div id="add-material-form" class="hidden bg-white rounded-xl shadow-md p-6 mb-6">
+                        <h3 class="text-lg font-bold mb-4">Tambah Materi Baru</h3>
+                        <form onsubmit="views.handleAddMaterial(event)">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Kategori</label>
+                                    <select id="mat-category" class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary" required>
+                                        <option value="TWK">TWK - Tes Wawasan Kebangsaan</option>
+                                        <option value="TIU">TIU - Tes Intelegensia Umum</option>
+                                        <option value="TKP">TKP - Tes Karakteristik Pribadi</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Judul Materi</label>
+                                    <input type="text" id="mat-title" class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary" required>
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Konten Materi</label>
+                                <textarea id="mat-content" rows="4" class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary" required></textarea>
+                            </div>
+                            <div class="flex justify-end space-x-3">
+                                <button type="button" onclick="views.showAddMaterialForm()" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Batal</button>
+                                <button type="submit" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-700">Simpan</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Kategori</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Judul</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Soal</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                ${store.materials.map(m => `
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 py-1 text-xs font-bold rounded-full ${m.category === 'TWK' ? 'bg-red-100 text-red-700' : m.category === 'TIU' ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700'}">
+                                                ${m.category}
+                                            </span>
+                                        </td>
+                                        <td class="px-6 py-4 text-sm text-gray-900">${m.title}</td>
+                                        <td class="px-6 py-4 text-sm text-gray-500">${m.questions.length} soal</td>
+                                        <td class="px-6 py-4 text-sm font-medium">
+                                            <button onclick="views.deleteMaterial(${m.id})" class="text-red-600 hover:text-red-900">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `,
+
+            showAddMaterialForm: () => {
+                const form = document.getElementById('add-material-form');
+                form.classList.toggle('hidden');
+            },
+
+            handleAddMaterial: (e) => {
+                e.preventDefault();
+                const newMaterial = {
+                    id: Date.now(),
+                    category: document.getElementById('mat-category').value,
+                    title: document.getElementById('mat-title').value,
+                    content: document.getElementById('mat-content').value,
+                    questions: []
+                };
+                
+                store.materials.push(newMaterial);
+                localStorage.setItem('cpns_materials', JSON.stringify(store.materials));
+                
+                views.showAddMaterialForm();
+                document.getElementById('add-material-form').querySelector('form').reset();
+                views.showAdminSection('materials');
+                ui.showToast('Materi berhasil ditambahkan!', 'success');
+            },
+
+            deleteMaterial: (id) => {
+                if (!confirm('Yakin ingin menghapus materi ini?')) return;
+                store.materials = store.materials.filter(m => m.id !== id);
+                localStorage.setItem('cpns_materials', JSON.stringify(store.materials));
+                views.showAdminSection('materials');
+                ui.showToast('Materi dihapus', 'success');
+            },
+
+            adminQuestions: () => `
+                <div class="animate-fade-in">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-gray-900">Kelola Soal</h2>
+                        <button onclick="views.showAddQuestionForm()" class="bg-primary hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition">
+                            <i class="fas fa-plus"></i>
+                            <span>Tambah Soal</span>
+                        </button>
+                    </div>
+
+                    <div id="add-question-form" class="hidden bg-white rounded-xl shadow-md p-6 mb-6">
+                        <h3 class="text-lg font-bold mb-4">Tambah Soal Baru</h3>
+                        <form onsubmit="views.handleAddQuestion(event)">
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Pilih Materi</label>
+                                <select id="q-material" class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary" required>
+                                    ${store.materials.map(m => `<option value="${m.id}">${m.category} - ${m.title}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Pertanyaan</label>
+                                <textarea id="q-question" rows="2" class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary" required></textarea>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                ${[0, 1, 2, 3].map(i => `
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Opsi ${String.fromCharCode(65 + i)}</label>
+                                        <input type="text" id="q-opt-${i}" class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary" required>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Jawaban Benar (0-3)</label>
+                                <input type="number" id="q-correct" min="0" max="3" class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary" required>
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Penjelasan</label>
+                                <textarea id="q-explanation" rows="2" class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary" required></textarea>
+                            </div>
+                            <div class="flex justify-end space-x-3">
+                                <button type="button" onclick="views.showAddQuestionForm()" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Batal</button>
+                                <button type="submit" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-700">Simpan</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="space-y-4">
+                        ${store.materials.map(m => `
+                            <div class="bg-white rounded-xl shadow-md p-6">
+                                <h3 class="font-bold text-gray-900 mb-4">${m.title} (${m.questions.length} soal)</h3>
+                                <div class="space-y-3">
+                                    ${m.questions.map((q, idx) => `
+                                        <div class="border-l-4 border-primary pl-4 py-2 bg-gray-50 rounded-r-lg">
+                                            <p class="font-medium text-gray-900 mb-2">${idx + 1}. ${q.question}</p>
+                                            <div class="grid grid-cols-2 gap-2 text-sm text-gray-600 mb-2">
+                                                ${q.options.map((opt, optIdx) => `
+                                                    <span class="${optIdx === q.correct ? 'text-green-600 font-bold' : ''}">${String.fromCharCode(65 + optIdx)}. ${opt}</span>
+                                                `).join('')}
+                                            </div>
+                                            <button onclick="views.deleteQuestion(${m.id}, ${q.id})" class="text-red-600 text-sm hover:underline">
+                                                <i class="fas fa-trash mr-1"></i> Hapus
+                                            </button>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `,
+
+            showAddQuestionForm: () => {
+                document.getElementById('add-question-form').classList.toggle('hidden');
+            },
+
+            handleAddQuestion: (e) => {
+                e.preventDefault();
+                const materialId = parseInt(document.getElementById('q-material').value);
+                const material = store.materials.find(m => m.id === materialId);
+                
+                const newQuestion = {
+                    id: Date.now(),
+                    question: document.getElementById('q-question').value,
+                    options: [0, 1, 2, 3].map(i => document.getElementById(`q-opt-${i}`).value),
+                    correct: parseInt(document.getElementById('q-correct').value),
+                    explanation: document.getElementById('q-explanation').value
+                };
+                
+                material.questions.push(newQuestion);
+                localStorage.setItem('cpns_materials', JSON.stringify(store.materials));
+                
+                // Update tryout questions too
+                store.tryouts.forEach(t => {
+                    t.questions.push({...newQuestion, category: material.category});
+                });
+                localStorage.setItem('cpns_tryouts', JSON.stringify(store.tryouts));
+                
+                views.showAddQuestionForm();
+                e.target.reset();
+                views.showAdminSection('questions');
+                ui.showToast('Soal berhasil ditambahkan!', 'success');
+            },
+
+            deleteQuestion: (materialId, questionId) => {
+                if (!confirm('Yakin ingin menghapus soal ini?')) return;
+                const material = store.materials.find(m => m.id === materialId);
+                material.questions = material.questions.filter(q => q.id !== questionId);
+                localStorage.setItem('cpns_materials', JSON.stringify(store.materials));
+                views.showAdminSection('questions');
+                ui.showToast('Soal dihapus', 'success');
+            },
+
+            adminTryouts: () => `
+                <div class="animate-fade-in">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-gray-900">Kelola Tryout</h2>
+                        <button onclick="views.showAddTryoutForm()" class="bg-primary hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition">
+                            <i class="fas fa-plus"></i>
+                            <span>Buat Tryout</span>
+                        </button>
+                    </div>
+
+                    <div id="add-tryout-form" class="hidden bg-white rounded-xl shadow-md p-6 mb-6">
+                        <h3 class="text-lg font-bold mb-4">Buat Tryout Baru</h3>
+                        <form onsubmit="views.handleAddTryout(event)">
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Judul Tryout</label>
+                                <input type="text" id="to-title" class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary" required>
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Deskripsi</label>
+                                <textarea id="to-desc" rows="2" class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary" required></textarea>
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Durasi (menit)</label>
+                                <input type="number" id="to-duration" min="10" value="90" class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary" required>
+                            </div>
+                            <div class="flex justify-end space-x-3">
+                                <button type="button" onclick="views.showAddTryoutForm()" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Batal</button>
+                                <button type="submit" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-700">Simpan</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        ${store.tryouts.map(t => `
+                            <div class="bg-white rounded-xl shadow-md p-6">
+                                <div class="flex justify-between items-start mb-4">
+                                    <div>
+                                        <h3 class="text-lg font-bold text-gray-900">${t.title}</h3>
+                                        <p class="text-sm text-gray-500">${t.description}</p>
+                                    </div>
+                                    <button onclick="views.deleteTryout(${t.id})" class="text-red-600 hover:text-red-900">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                                <div class="flex items-center space-x-4 text-sm text-gray-600 mb-4">
+                                    <span><i class="fas fa-clock mr-1"></i> ${t.duration} menit</span>
+                                    <span><i class="fas fa-question-circle mr-1"></i> ${t.questions.length} soal</span>
+                                </div>
+                                <div class="bg-gray-50 rounded-lg p-4">
+                                    <h4 class="font-medium text-gray-700 mb-2">Soal dalam tryout ini:</h4>
+                                    <div class="space-y-1 text-sm">
+                                        ${['TWK', 'TIU', 'TKP'].map(cat => {
+                                            const count = t.questions.filter(q => q.category === cat).length;
+                                            return count > 0 ? `<span class="inline-block px-2 py-1 bg-white rounded border mr-2">${cat}: ${count}</span>` : '';
+                                        }).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `,
+
+            showAddTryoutForm: () => {
+                document.getElementById('add-tryout-form').classList.toggle('hidden');
+            },
+
+            handleAddTryout: (e) => {
+                e.preventDefault();
+                const newTryout = {
+                    id: Date.now(),
+                    title: document.getElementById('to-title').value,
+                    description: document.getElementById('to-desc').value,
+                    duration: parseInt(document.getElementById('to-duration').value),
+                    questions: [],
+                    createdAt: new Date().toISOString()
+                };
+                
+                // Add all existing questions to new tryout
+                store.materials.forEach(m => {
+                    m.questions.forEach(q => {
+                        newTryout.questions.push({...q, category: m.category});
+                    });
+                });
+                
+                store.tryouts.push(newTryout);
+                localStorage.setItem('cpns_tryouts', JSON.stringify(store.tryouts));
+                
+                views.showAddTryoutForm();
+                e.target.reset();
+                views.showAdminSection('tryouts');
+                ui.showToast('Tryout berhasil dibuat!', 'success');
+            },
+
+            deleteTryout: (id) => {
+                if (!confirm('Yakin ingin menghapus tryout ini?')) return;
+                store.tryouts = store.tryouts.filter(t => t.id !== id);
+                localStorage.setItem('cpns_tryouts', JSON.stringify(store.tryouts));
+                views.showAdminSection('tryouts');
+                ui.showToast('Tryout dihapus', 'success');
+            },
+
+            adminUsers: () => `
+                <div class="animate-fade-in">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-6">Kelola User</h2>
+                    
+                    <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">User</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Role</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tryout</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                ${store.users.map(u => {
+                                    const userResults = store.results.filter(r => r.userId === u.id);
+                                    return `
+                                        <tr>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="flex items-center">
+                                                    <img class="h-10 w-10 rounded-full" src="${u.avatar}" alt="">
+                                                    <div class="ml-4">
+                                                        <div class="text-sm font-medium text-gray-900">${u.name}</div>
+                                                        <div class="text-sm text-gray-500">${u.email}</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${u.role === 'superadmin' ? 'bg-purple-100 text-purple-800' : 'bg-green-100 text-green-800'}">
+                                                    ${u.role}
+                                                </span>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                ${userResults.length} kali
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                                ${u.id !== store.currentUser.id ? `
+                                                    <button onclick="views.deleteUser(${u.id})" class="text-red-600 hover:text-red-900">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                ` : '<span class="text-gray-400">Anda</span>'}
+                                            </td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `,
+
+            deleteUser: (id) => {
+                if (!confirm('Yakin ingin menghapus user ini? Semua data tryout mereka juga akan dihapus.')) return;
+                store.users = store.users.filter(u => u.id !== id);
+                store.results = store.results.filter(r => r.userId !== id);
+                localStorage.setItem('cpns_users', JSON.stringify(store.users));
+                localStorage.setItem('cpns_results', JSON.stringify(store.results));
+                views.showAdminSection('users');
+                ui.showToast('User dihapus', 'success');
+            },
+
+            profile: () => {
+                if (!store.currentUser) return router.navigate('home');
+                
+                return `
+                    <div class="animate-fade-in max-w-2xl mx-auto px-4 py-12">
+                        <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                            <div class="h-32 bg-gradient-to-r from-primary to-secondary"></div>
+                            <div class="px-8 pb-8">
+                                <div class="relative flex justify-center">
+                                    <img src="${store.currentUser.avatar}" alt="${store.currentUser.name}" 
+                                        class="w-32 h-32 rounded-full border-4 border-white shadow-lg -mt-16 bg-white">
+                                </div>
+                                <div class="text-center mt-4">
+                                    <h1 class="text-2xl font-bold text-gray-900">${store.currentUser.name}</h1>
+                                    <p class="text-gray-500">${store.currentUser.email}</p>
+                                    <span class="inline-block mt-2 px-3 py-1 rounded-full text-xs font-bold ${store.currentUser.role === 'superadmin' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}">
+                                        ${store.currentUser.role === 'superadmin' ? 'Super Administrator' : 'Peserta'}
+                                    </span>
+                                </div>
+                                
+                                <div class="mt-8 space-y-4">
+                                    <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                        <span class="text-gray-600">Bergabung sejak</span>
+                                        <span class="font-medium text-gray-900">2024</span>
+                                    </div>
+                                    <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                        <span class="text-gray-600">Total Tryout</span>
+                                        <span class="font-medium text-gray-900">${store.results.filter(r => r.userId === store.currentUser.id).length}</span>
+                                    </div>
+                                </div>
+
+                                <div class="mt-8">
+                                    <button onclick="auth.logout()" class="w-full bg-red-50 text-red-600 py-3 rounded-lg font-medium hover:bg-red-100 transition">
+                                        <i class="fas fa-sign-out-alt mr-2"></i> Keluar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            auth.updateUI();
+            router.navigate('home');
+        });
+
+        // Handle browser back/forward
+        window.addEventListener('popstate', () => {
+            // Simple handling - in production would parse URL
+        });
+    </script>
+</body>
+</html>
